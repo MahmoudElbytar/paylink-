@@ -30,3 +30,10 @@ export function format(value: bigint): string {
 export async function audit(c: PoolClient, actor: string | null, action: string, reason: string) {
   await c.query('INSERT INTO audit_log(actor_id,action,reason) VALUES($1,$2,$3)', [actor,action,reason]);
 }
+
+// Keep settlement acceptance and reporting aligned to the service business clock.
+export function cairoDate(now=new Date()):string {
+  return new Intl.DateTimeFormat('sv-SE',{
+    timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',
+  }).format(now);
+}
