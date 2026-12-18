@@ -1,0 +1,17 @@
+PAYLINK PHASE 2 HANDOFF
+1. Open your clone of the original private team repository.
+2. In that clone: git switch main; git pull --ff-only; git switch -c phase-2
+3. git am --3way "C:/path/to/extracted/PayLink-Phase2.mbox"
+   Applies 11 commits, preserving 3 genuine TDD traces. Do not also copy over the source folder.
+   If main changed and it conflicts, git am --abort and review newer changes.
+4. git push -u origin phase-2. Open a PR; get teammate review; preserve commits (not squash).
+5. Verify GitHub checks and local deployment; confirm instructor and TA access.
+6. On verified merged main: git tag -a final -m "PayLink Phase 2"
+   Then git push origin refs/tags/final. Do not overwrite an existing tag.
+7. Add actual team roles and remote evidence to the report; record demo using docs/phase2/demo-script.md.
+   Upload the PDF to the separate course page.
+
+The PayLink folder is a runnable source snapshot. From it:
+  docker compose up --build -d --wait
+  npm run demo
+GitHub execution, team-laptop Docker deployment, recorded video and course upload were not verified.
