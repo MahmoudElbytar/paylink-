@@ -176,4 +176,11 @@ pgTest('PayLink API with PostgreSQL migrations',()=>{
     const {rows:[counts]}=await db.pool.query("SELECT (SELECT count(*) FROM ledger_entry) l,(SELECT count(*) FROM audit_log WHERE action LIKE 'LEDGER_%') a");
     expect(counts.l).toBe(counts.a);
   });
+  test('TDD future settlement date is rejected before queueing',async()=>{
+    const r=await http().post('/settlements').set(adminAuth()).send({
+      billerCode:'ELECTROCO',businessDate:'2099-12-18',complete:true,csv:'reference,amount',
+    });
+    expect(r.status).toBe(400);
+    expect(r.body.message).toContain('cannot be in the future');
+  });
 });
