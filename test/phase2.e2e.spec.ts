@@ -183,4 +183,9 @@ pgTest('PayLink API with PostgreSQL migrations',()=>{
     expect(r.status).toBe(400);
     expect(r.body.message).toContain('cannot be in the future');
   });
+  test('TDD refusal response includes the human-readable reason',async()=>{
+    payments.factory.register('AQUACO',{...statusAdapter('failed'),refusalReason:'AquaCo explicitly refused the bill'});
+    const res=await send(water,'126.00','reason').expect(201);
+    expect(res.body).toMatchObject({state:'REFUNDED',reason:'AquaCo explicitly refused the bill'});
+  });
 });
