@@ -37,6 +37,8 @@ export class Operations {
     const date=textValue(p.businessDate,'businessDate',10);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||
       new Date(date).toISOString().slice(0,10)!==date) throw new BadRequestException('Use a valid YYYY-MM-DD date');
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    if(date>today)throw new BadRequestException('Settlement date cannot be in the future');
     if(p.complete!==true) throw new BadRequestException('Confirm the settlement file is final and complete');
     const csv=typeof p.csv==='string'?p.csv:'';
     if(!csv || csv.length>100000) throw new BadRequestException('Supply CSV text, at most 100 KB');
