@@ -16,6 +16,7 @@ type Pay={id:string;reference:string;account_id:string;agent_id:string|null;serv
  amount_piasters:string;fee_piasters:string;commission_piasters:string;state:State;bill_input:string;request_fingerprint:string};
 const output=(p:Pay,reason?:string)=>({reference:p.reference,state:p.state,amount:format(BigInt(p.amount_piasters)),
  fee:format(BigInt(p.fee_piasters)),...(reason?{reason}:{})});
+const refusalReason=(result:BillerStatus,detail?:string)=> result==='failed' ? (detail??'Biller refused payment') : undefined;
 async function advance(c:PoolClient,p:Pay,state:State,reason:string) {
   const next=move(p.state,state);
   await c.query('UPDATE payment SET state=$2 WHERE id=$1',[p.id,next]);
@@ -95,8 +96,9 @@ export class Payments {
     let result:BillerStatus;
     try {result=await prepared.adapter.pay(prepared.pay.reference,input,amount,prepared.timeout);}
     catch {result='unknown';}
-    const reason=result==='failed' ? (prepared.adapter.refusalReason??'Biller refused payment') : undefined;
-    return output(await this.resolve(prepared.pay.reference,result,reason),reason);
+    const reason=refusalReason(result,prepared.adapter.refusalReason);
+    const resolved=await this.resolve(prepared.pay.reference,result,reason);
+    return output(resolved,resolved.state==='REFUNDED'?reason:undefined);
   }
   async resolve(reference:string,result:BillerStatus,reason?:string,callback=false):Promise<Pay> {
     return this.db.tx(async c=>{
