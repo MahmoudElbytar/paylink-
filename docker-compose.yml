@@ -1,58 +1,82 @@
-# Define the application services
+# Local teaching stack. Bind the API to loopback and use synthetic data only.
+name: paylink2
+
+x-server-env: &server-env
+  DATABASE_URL: postgres://paylink:paylink@db:5432/paylink
+  PORT: "3000"
+  ELECTRO_URL: http://electro:8080
+  AQUA_URL: http://aqua:8080
+  TOPUP_URL: http://topup:8080
+  ELECTRO_MOCK_SECRET: ${ELECTRO_MOCK_SECRET:-local-demo-only}
+  TOPUP_CALLBACK_TOKEN: ${TOPUP_CALLBACK_TOKEN:-local-demo-callback}
+  DEMO_MODE: ${DEMO_MODE:-1}
+
+x-mock: &mock
+  image: paylink-mock:${PAYLINK_IMAGE_TAG:-dev}
+  build: ./mock-billers
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2).close()"]
+    interval: 3s
+    timeout: 3s
+    retries: 12
+
 services:
-
-  # PostgreSQL database service
   db:
-    # Use PostgreSQL version 16 with Alpine Linux
     image: postgres:16-alpine
-
-    # Configure database credentials and database name
     environment:
       POSTGRES_USER: paylink
       POSTGRES_PASSWORD: paylink
       POSTGRES_DB: paylink
-
-    # Persist database data and load migrations on first initialization
     volumes:
       - pgdata:/var/lib/postgresql/data
-
-      # Automatically run database migration scripts on first startup
-      - ./db/migrations:/docker-entrypoint-initdb.d:ro
-
-    # Check whether the database is ready to accept connections
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U paylink -d paylink"]
-      interval: 5s
+      interval: 3s
       timeout: 3s
-      retries: 10
+      retries: 15
 
-  # PayLink application service
-  app:
-    # Build the application using the Dockerfile
-    build: .
-
-    # Configure database connection and application port
+  electro:
+    <<: *mock
     environment:
-      DATABASE_URL: postgres://paylink:paylink@db:5432/paylink
-      PORT: "3000"
+      MOCK_BILLER: electro
+      ELECTRO_MOCK_SECRET: ${ELECTRO_MOCK_SECRET:-local-demo-only}
+  aqua:
+    <<: *mock
+    environment:
+      MOCK_BILLER: aqua
+  topup:
+    <<: *mock
+    environment:
+      MOCK_BILLER: topup
+      TOPUP_CALLBACK_URL: http://app:3000/callbacks/topupnet
+      TOPUP_CALLBACK_TOKEN: ${TOPUP_CALLBACK_TOKEN:-local-demo-callback}
 
-    # Expose application port to the host machine
+  app:
+    image: paylink-app:${PAYLINK_IMAGE_TAG:-dev}
+    build: .
+    environment: *server-env
     ports:
-      - "3000:3000"
-
-    # Wait until the database becomes healthy before starting the app
+      - "127.0.0.1:${PAYLINK_PORT:-3000}:3000"
     depends_on:
-      db:
-        condition: service_healthy
-
-    # Check whether the application health endpoint is responding
+      db: { condition: service_healthy }
+      electro: { condition: service_healthy }
+      aqua: { condition: service_healthy }
+      topup: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
-      interval: 5s
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health',{signal:AbortSignal.timeout(2000)}).then(async r=>{if(!r.ok||(await r.json()).db!=='up')process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
       timeout: 3s
-      retries: 10
+      retries: 20
 
-# Define persistent Docker volumes
+  worker:
+    image: paylink-app:${PAYLINK_IMAGE_TAG:-dev}
+    build: .
+    environment:
+      <<: *server-env
+      WORKER_ONLY: "1"
+    depends_on:
+      app: { condition: service_healthy }
+      db: { condition: service_healthy }
+
 volumes:
-  # Store PostgreSQL database files permanently
   pgdata:
