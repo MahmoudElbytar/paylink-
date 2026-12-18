@@ -1,0 +1,5 @@
+    Expected: 400
+    Received: 201
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 10 skipped, 11 total
+Ran all test suites matching /test\/phase2.e2e.spec.ts/i with tests matching "TDD future settlement date".

@@ -18,3 +18,16 @@ Honest record: where the first answer was wrong, it is marked **WRONG FIRST ANSW
 ## Open slot (required before submission)
 
 You need at least **2 entries where the first AI answer was wrong and you improved the prompt**. Entry 5 is one real example. Add a second from your own team work, with the original prompt, the wrong output, and the improved prompt. Do not invent one.
+
+## Phase 2 preparation notes to verify with the team
+
+The following describes actual AI-assisted prompts and revisions in the working copy. These are not claims that a teammate personally wrote or approved the prompts. Add teammate review and any genuine additional prompts from your own team before submission.
+
+| Date | Author / tool | Stage | Actual prompt or bounded instruction | Output and verdict |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 | Abdelrahman / ChatGPT | Scope | "I want you to make phase two of this assignment and how i can but this in github I want to finish this assignment today please" | Fixed scope: starter mock kit was not a complete backend. After receiving Phase 1, retained NestJS and PostgreSQL. |
+| 2026-12-18 | ChatGPT build session | Integration | Expose an adapter factory with inquiry, pay and query; normalize signed ElectroCo v2 integer piasters; treat TopUpNet accepted as Unknown. | Fixed asynchronous boundary: retries call status only, and the app validates the TopUpNet callback token in addition to the mock sending it. |
+| 2026-12-18 | ChatGPT build session | DevOps | Add a Compose API/worker plus PostgreSQL and mock services, CI smoke, opt-in local deployment, and cover existing migration volumes. | Fixed original Compose initdb-only approach: startup migrations also run against existing verified Phase 1 schema; fresh project is the safe default. Native smoke is not claimed as a GitHub result. |
+| 2026-12-18 | ChatGPT build session | API/TDD | Verify a definitive AquaCo refusal returns its clear reason in the HTTP response. | Fixed: the first backend stored the reason but returned only Refunded. Test failed, implementation exposed it, then response gated it on the final state. |
+| 2026-12-18 | ChatGPT build session | Reconciliation/TDD | After all re-queries and a complete settlement showing no payment, require the failure history to explain why funds were released. | Fixed: generic "Settled by biller reconciliation" was ambiguous. Replaced it with separate absence and match outcomes; verified through PostgreSQL API tests. |
+| 2026-12-18 | ChatGPT build session | Design and release | Produce traceable ADR/deployment evidence without inventing runs or histories. | Rejected the inherited squash-merge instruction for this PR because it erases individually graded TDD commits. Repository handoff preserves the commits via the patch series. |
