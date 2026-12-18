@@ -1,0 +1,63 @@
+PAYLINK_DB_READY [ { server_version: '16.16' } ]
+{"status":"ok","db":"up"}HTTP smoke passed: health/OpenAPI, payment/idempotency, refund, async callback, notifications and reconciliation worker.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> paylink@0.1.0 demo
+> node scripts/demo.cjs
+
+ElectroCo: {
+  amount: '350.00',
+  fee: '2.50',
+  total: '352.50',
+  serviceId: '<synthetic-ref>'
+} {
+  reference: '<synthetic-ref>',
+  state: 'COMPLETED',
+  amount: '350.00',
+  fee: '2.50'
+}
+AquaCo: {
+  reference: '<synthetic-ref>',
+  state: 'REFUNDED',
+  amount: '125.01',
+  fee: '2.50',
+  history: [
+    {
+      from_state: null,
+      to_state: 'INITIATED',
+      reason: 'Payment requested',
+      at: '2026-12-18T18:15:13.791Z'
+    },
+    {
+      from_state: 'INITIATED',
+      to_state: 'FUNDS_HELD',
+      reason: 'Wallet funds held',
+      at: '2026-12-18T18:15:13.791Z'
+    },
+    {
+      from_state: 'FUNDS_HELD',
+      to_state: 'SENT_TO_BILLER',
+      reason: 'Biller dispatch initiated',
+      at: '2026-12-18T18:15:13.791Z'
+    },
+    {
+      from_state: 'SENT_TO_BILLER',
+      to_state: 'FAILED',
+      reason: 'AquaCo refused the payment. Check that the amount does not exceed the water bill.',
+      at: '2026-12-18T18:15:15.809Z'
+    },
+    {
+      from_state: 'FAILED',
+      to_state: 'REFUNDED',
+      reason: 'Hold returned to wallet',
+      at: '2026-12-18T18:15:15.809Z'
+    }
+  ]
+}
+TopUpNet: COMPLETED <synthetic-ref>
+Wallet: { available: '321.50', held: '0.00', currency: 'EGP' }
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
