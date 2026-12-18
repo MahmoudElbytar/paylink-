@@ -95,8 +95,8 @@ export class Payments {
     let result:BillerStatus;
     try {result=await prepared.adapter.pay(prepared.pay.reference,input,amount,prepared.timeout);}
     catch {result='unknown';}
-    return output(await this.resolve(prepared.pay.reference,result,
-      result==='failed'?(prepared.adapter.refusalReason??'Biller refused payment'):undefined));
+    const reason=result==='failed' ? (prepared.adapter.refusalReason??'Biller refused payment') : undefined;
+    return output(await this.resolve(prepared.pay.reference,result,reason),reason);
   }
   async resolve(reference:string,result:BillerStatus,reason?:string,callback=false):Promise<Pay> {
     return this.db.tx(async c=>{
