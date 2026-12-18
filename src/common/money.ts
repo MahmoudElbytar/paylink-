@@ -1,77 +1,20 @@
-name: PayLink CI
+import Decimal from 'decimal.js';
 
-on:
-  push:
-  pull_request:
-
-jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
-
-    steps:
-      # Download repository code
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # Setup Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      # Install dependencies
-      - name: Install dependencies
-        run: npm ci
-
-      # Build the NestJS application
-      - name: Build application
-        run: npm run build
-
-      # Run ESLint
-      - name: Run lint
-        run: npm run lint
-
-      # Run tests and generate coverage
-      - name: Run tests with coverage
-        run: npm run test:cov
-
-      # Generate coverage report
-      - name: Generate Coverage Summary
-        if: always()
-        shell: bash
-        run: |
-          echo "### Coverage" >> "$GITHUB_STEP_SUMMARY"
-
-          if [ -f "coverage/coverage-summary.json" ]; then
-            node -e '
-              const fs = require("fs");
-              const data = JSON.parse(
-                fs.readFileSync("coverage/coverage-summary.json", "utf8")
-              );
-
-              const total = data.total;
-              const metrics = ["lines", "statements", "functions", "branches"];
-
-              let output = "| Metric | Covered | Total | Percentage |\n";
-              output += "|---|---:|---:|---:|\n";
-
-              for (const metric of metrics) {
-                const item = total[metric];
-                output += `| ${metric} | ${item.covered} | ${item.total} | ${item.pct}% |\n`;
-              }
-
-              fs.appendFileSync(
-                process.env.GITHUB_STEP_SUMMARY,
-                output
-              );
-            '
-          else
-            echo "Coverage report was not generated." >> "$GITHUB_STEP_SUMMARY"
-            echo "Check the test execution step for errors." >> "$GITHUB_STEP_SUMMARY"
-          fi
-  lessThan(o: Money): boolean { return this.value.lt(o.value); }
-  equals(o: Money): boolean { return this.value.eq(o.value); }
+export class Money {
+  private constructor(private readonly value: Decimal) {}
+  static of(value: string | number) {
+    if (typeof value === 'number' && !Number.isSafeInteger(value)) throw new Error('Use an exact decimal string');
+    const n = new Decimal(value);
+    if (!n.isFinite()) throw new Error('Money must be finite');
+    return new Money(n.toDecimalPlaces(2, Decimal.ROUND_HALF_UP));
+  }
+  static fromPiasters(n: bigint) { return new Money(new Decimal(n.toString()).div(100)); }
+  add(other: Money) { return new Money(this.value.plus(other.value)); }
+  subtract(other: Money) { return new Money(this.value.minus(other.value)); }
+  percent(rate: string) { return Money.of(this.value.times(rate).div(100).toString()); }
+  isNegative() { return this.value.isNegative(); }
+  lessThan(o: Money) { return this.value.lt(o.value); }
+  equals(o: Money) { return this.value.eq(o.value); }
   toPiasters(): bigint { return BigInt(this.value.times(100).toFixed(0)); }
   toString(): string { return this.value.toFixed(2); }
 }
