@@ -46,7 +46,8 @@ export class Worker implements OnModuleDestroy {
       await c.query('UPDATE event_queue SET finished_at=now() WHERE id=$1',[e.id]);
     });
     if(pending?.payload.reference && pending.payload.result) {
-      await this.payments.resolve(pending.payload.reference,pending.payload.result,'Settled by biller reconciliation');
+      await this.payments.resolve(pending.payload.reference,pending.payload.result,
+        pending.payload.result==='failed'?'Absent from complete settlement after all biller re-queries':'Matched the biller settlement');
       await this.db.pool.query('UPDATE event_queue SET finished_at=now() WHERE id=$1',[pending.id]);
     }
   }
