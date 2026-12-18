@@ -188,4 +188,19 @@ pgTest('PayLink API with PostgreSQL migrations',()=>{
     const res=await send(water,'126.00','reason').expect(201);
     expect(res.body).toMatchObject({state:'REFUNDED',reason:'AquaCo explicitly refused the bill'});
   });
+  test('TDD exhausted retries with confirmed absent settlement explain the released hold',async()=>{
+    payments.factory.register('ELECTROCO',statusAdapter('unknown'));
+    const pay=await send(electricity,'35.00','absent').expect(201);
+    await db.pool.query("UPDATE retry_job SET status='DONE' WHERE attempt>0");
+    const date=(await db.pool.query("SELECT (now() AT TIME ZONE 'Africa/Cairo')::date::text AS date")).rows[0].date;
+    await http().post('/settlements').set(adminAuth()).send({
+      billerCode:'ELECTROCO',businessDate:date,complete:true,csv:'reference,amount',
+    }).expect(201);
+    await eventDrain();
+    const lookup=(await http().get('/payments/'+pay.body.reference).set(auth()).expect(200)).body;
+    expect(lookup.state).toBe('REFUNDED');
+    expect(lookup.history.find((x:{to_state:string})=>x.to_state==='FAILED').reason)
+      .toBe('Absent from complete settlement after all biller re-queries');
+    expect((await http().get('/wallet').set(auth())).body.held).toBe('0.00');
+  });
 });
