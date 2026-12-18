@@ -9,6 +9,12 @@ import { enqueue } from './queue';
 type Job={id:string;payment_id:string;attempt:number;reference:string;state:string;code:string};
 type Event={id:string;event_type:string;dedupe_key:string;payload:{paymentId?:string;reason?:string;fileId?:string;reference?:string;result?:BillerStatus}};
 
+const settlementReason:Record<BillerStatus,string>={
+  paid:'Matched the biller settlement',
+  failed:'Absent from complete settlement after all biller re-queries',
+  unknown:'Settlement has not resolved the payment',
+};
+
 @Injectable()
 export class Worker implements OnModuleDestroy {
   private timer?:NodeJS.Timeout;
@@ -47,7 +53,7 @@ export class Worker implements OnModuleDestroy {
     });
     if(pending?.payload.reference && pending.payload.result) {
       await this.payments.resolve(pending.payload.reference,pending.payload.result,
-        pending.payload.result==='failed'?'Absent from complete settlement after all biller re-queries':'Matched the biller settlement');
+        settlementReason[pending.payload.result]);
       await this.db.pool.query('UPDATE event_queue SET finished_at=now() WHERE id=$1',[pending.id]);
     }
   }
