@@ -12,8 +12,8 @@ Use these sections to collect evidence for the final report. A proposed pattern 
 
 For **each of five patterns**, attach one short note:
 
-1. Problem: a concrete symptom in the prior code.
-2. Before: actual path, commit and short excerpt.
+1. Problem: a concrete symptom in prior code, or the documented gap if the pattern was absent from the Phase 1 snapshot. Do not invent a prior implementation.
+2. Before: actual path, commit and short excerpt, or the commit/path evidence that the file did not exist.
 3. AI refactor: actual prompt and relevant answer; name the tool.
 4. Critique: what you kept or changed and why; cite a genuine test or counterexample.
 5. Final: actual path, commit and short excerpt; describe what behavior your test protects.
@@ -36,12 +36,91 @@ Append only real exchanges to `docs/prompt-log.md`, with date, author, stage, ac
 
 | Pattern | Before and concern | Final path and review point |
 | --- | --- | --- |
-| Adapter | No runtime biller contract in the Phase 1 snapshot. A single direct HTTP call cannot handle SOAP and JSON consistently. | `src/biller-integration/{adapter,electroco,aquaco,topupnet}.ts`. Check signature, amounts, normalization, and that timeout is Unknown. |
-| Factory/registry | Provider lookup inside payment orchestration would tie domain logic to every provider. | `src/biller-integration/index.ts`. The actual setup prompt asked for one factory interface; the new-biller API test registers without editing orchestration. |
-| Strategy | Conditional fee arithmetic in the workflow would duplicate rules at inquiry and pay. | `src/fees/fees.ts`. Reuse charge/commission and exact rounding; test tier boundaries and promotion. |
-| State transition policy | The initial schema checked allowed state names, not transitions between them. | `src/payments/state.ts`. Only allowed transitions; Unknown cannot move directly to Refunded. |
-| Chain of Responsibility | Scattering account, rate and daily checks would make priority and reason unclear. | `src/policy/fraud.ts`. Each rule returns a reason or passes control to the next; wallet availability is verified inside its database transaction. |
+| Adapter | The Phase 1 snapshot had no biller integration contract; a SOAP/JSON normalization boundary was needed for the Phase 2 mock providers. | `src/biller-integration/{adapter,electroco,aquaco,topupnet}.ts`. Check signature, amounts, normalization, and that timeout is Unknown. |
+| Factory/registry | The Phase 1 snapshot had no provider registry or payment orchestration. | `src/biller-integration/index.ts`. The summarized Phase 2 Integration instruction requests an adapter factory; the new-biller API test registers without editing orchestration. |
+| Strategy | The Phase 1 snapshot had no fee strategy module; Phase 2 needs fixed, percentage and tiered rules. | `src/fees/fees.ts`. Reuse charge/commission and exact rounding; test tier boundaries and promotion. |
+| State transition policy | The Phase 1 snapshot had no payment state-transition module. | `src/payments/state.ts`. Only allowed transitions; Unknown cannot move directly to Refunded. |
+| Chain of Responsibility | The Phase 1 snapshot had no fraud-policy module; Phase 2 requires ordered account, velocity, amount and daily-limit checks. | `src/policy/fraud.ts`. Each rule returns a reason or passes control to the next; wallet availability is verified inside its database transaction. |
 
 The durable event queue and worker in `src/events/queue.ts` and `src/events/worker.ts` are additional design elements, not counted among the five patterns above.
 
-Actual prompt notes are in `docs/prompt-log.md`, and verified TDD commit IDs, outputs and paths are in `release-evidence.md`. The five-pattern assignment still needs before/after excerpts, the actual prompt and answer for each, and a genuine critique; the existing prompt log is not enough to claim those details. Team-specific review and role attribution also remain open.
+## Before/after evidence recovered from Git
+
+The Phase 1 tag is `6eb0af6760890c43230f03fa9589e55f821771d2`. Its `src/app.module.ts` imported only `HealthModule`, and `git ls-tree phase-1 src` contained no biller integration, fee strategy, payment-state policy or fraud-policy modules. Therefore the truthful before state for these five new patterns is that their owner files did not exist; there is no earlier implementation excerpt or demonstrated defect in equivalent code to quote.
+
+The after excerpts below are from the current source. Tests are named exactly as they appear in the suite.
+
+### Adapter
+
+`src/biller-integration/adapter.ts` normalizes transport failures without treating them as definitive biller refusals:
+
+```ts
+export async function observedStatus(action: () => Promise<BillerStatus>): Promise<BillerStatus> {
+  try {
+    return await action();
+  } catch {
+    return 'unknown';
+  }
+}
+```
+
+`src/biller-integration/adapters.spec.ts`: `maps a connection failure conservatively`; the live mock-contract tests also cover SOAP/XML, HMAC-signed ElectroCo v2, integer piasters, timeout re-query and TopUpNet callback handling. Technical critique: preserving Unknown is financially safer than converting a transport error to failure; it depends on the worker eventually re-querying.
+
+### Factory / registry
+
+`src/biller-integration/index.ts` normalizes codes and fails explicitly for an unregistered provider:
+
+```ts
+register(code: string, adapter: BillerAdapter): void {
+  this.adapters.set(code.trim().toUpperCase(), adapter);
+}
+get(code: string): BillerAdapter {
+  const adapter = this.adapters.get(code.trim().toUpperCase());
+  if (!adapter) throw new RangeError(`No adapter for biller code ${code}`);
+  return adapter;
+}
+```
+
+`src/biller-integration/adapters.spec.ts`: `resolves codes and permits another integration without payment changes`; E2E hard case 8 covers configured adapter onboarding. Technical critique: provider-specific behavior stays outside payment orchestration, but a production provider still needs an explicit registration and configuration.
+
+### Strategy
+
+`src/fees/fees.ts` selects a fixed, percentage or tiered fee function by configured kind:
+
+```ts
+const strategies: Record<string, FeeStrategy> = {
+  FIXED: fixed, PERCENTAGE: percentage, TIERED: tiered,
+};
+```
+
+`src/fees/fees.spec.ts`: `strategy respects thresholds, promotion and commission`, with exact integer-piaster arithmetic. Technical critique: the selection map keeps fee arithmetic separate from payment flow; the current unknown-kind fallback to `fixed` should be confirmed by the team because it can conceal invalid configuration.
+
+### State-transition policy
+
+`src/payments/state.ts` defines allowed transitions, including Unknown to a definitive result and Failed to Refunded:
+
+```ts
+SENT_TO_BILLER: ['COMPLETED', 'FAILED', 'UNKNOWN'],
+UNKNOWN: ['COMPLETED', 'FAILED'],
+FAILED: ['REFUNDED'],
+```
+
+`src/fees/fees.spec.ts`: `state guard cannot refund Unknown until definitive failure`. Technical critique: the explicit transition table makes the no-refund-from-Unknown invariant testable; each new state needs its legal exits added deliberately.
+
+### Chain of Responsibility
+
+`src/policy/fraud.ts` evaluates ordered rules and returns the first rejection reason:
+
+```ts
+const chain: Rule[] = [accountRule, velocityRule, amountRule, dailyLimitRule];
+for (const rule of chain) {
+  const found = rule(x, r);
+  if (found) return found;
+}
+```
+
+The current source expresses those four rules inline in `chain`. `src/fees/fees.spec.ts`: `fraud chain applies both daily limits and prior attempts`; `test/phase2.e2e.spec.ts`: `daily limit includes service fees`. Technical critique: the order defines which reason the customer receives when multiple rules fail, so order is part of the observable behavior.
+
+## Prompt provenance and remaining human evidence
+
+`docs/prompt-log.md` records the Phase 2 Integration instruction as a summary: expose an adapter factory with inquiry/pay/query, normalize signed ElectroCo v2 integer piasters, and treat TopUpNet acceptance as Unknown. This is relevant to the Adapter and Factory, but is not a verbatim transcript. The available prompt log does not retain a distinct original prompt and AI answer for Strategy, State-transition policy or Chain of Responsibility. The technical critiques above are source/test-based notes, not claims that a teammate made or approved them. Add the actual prompts/answers and teammate critique from team records if the rubric requires them. Role leads are listed in the report. PR #1 merged without GitHub review records, so teammate review remains unverified.

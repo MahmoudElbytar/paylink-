@@ -1,0 +1,12 @@
+PayLink isolated deployment and rollback exercise
+Date: 2026-12-24
+
+Environment: Windows host with Docker Compose; loopback port 3002; isolated Compose project and disposable PostgreSQL volume. The existing paylink2 demo on port 3000 was not targeted.
+
+Current Phase 2 image was built from the worktree; its application source matched pushed implementation commit 429a4e0484fbc478273622b8ac6fcb7a1a5739b6. The HTTP deployment smoke passed, including payment/idempotency, refusal/refund, callback, notifications, and reconciliation.
+
+Rollback image was built from prior Phase 2 commit cf41044fdeecd7a5f92c1c04310712b3c2d85f7a. Compose switched the isolated app/worker and mock services to that image set against the same disposable migrated database. The prior revision returned HTTP 200 from /health with db=up.
+
+Compose then switched back to the current Phase 2 image set. The current HTTP deployment smoke passed again. The isolated project, database volume, temporary checkout, and temporary image tags were removed. The main demo health check returned HTTP 200 with db=up afterward.
+
+Scope: this verifies a local code-image rollback against a disposable database. It does not verify a team-managed runner, a production database backup/restore, or recovery with valuable customer data.
