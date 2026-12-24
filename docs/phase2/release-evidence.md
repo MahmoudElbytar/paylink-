@@ -1,24 +1,25 @@
 # PayLink Phase 2 release evidence
 
-## Verified locally
+## Verified in this workspace (2026-12-24)
 
-- NestJS build and ESLint passed. Jest ran five suites and 31 tests with real PostgreSQL 16.16 and loopback biller processes. Overall instrumented line coverage was 95.36% (main.ts excluded); statements 89.31%, branches 74.12%, functions 94.73%. See the local test log. The eight hard cases are in the PostgreSQL E2E suite, supported by the live adapter suite.
-- A separate native Node 22/PostgreSQL run used the compiled app, separate worker and all three actual HTTP mock processes. It verified health, ElectroCo v2 inquiry and completion, idempotency, AquaCo refusal and refund, TopUpNet callback, simulated SMS/PUSH delivery, and settlement mismatch reporting. It was not a Docker or GitHub run.
-- One 60-second native benchmark sent 6,000 EGP 5.00 payments across 3,000 pre-funded synthetic customers to local ElectroCo v2. All 6,000 completed by the cutoff, with zero dropped requests or errors, 100.0 successful payments/s on average, a 97–102 range by one-second bucket, and 63.4 ms p95. This measured the native payment path only, not other billers, notification throughput, Docker or production.
+- `npm run lint` and `npm run build` passed on Node 26.13.0.
+- `npm run test:cov -- --runInBand` passed against a disposable PostgreSQL 16.16 database: five suites, 33 tests, zero failures or skips. Overall instrumented line coverage was 95.68% (`main.ts` excluded); statements 89.56%, branches 74.62%, functions 94.73%. See `evidence/local-jest.txt`. This includes fee-inclusive daily-limit coverage and 100 parallel payments against one wallet: exactly one completed, 99 rejected, and no remaining balance.
+- Docker Compose rebuilt the app, worker, database and all three mock billers from the current worktree; all services became healthy and `/health` returned `{"status":"ok","db":"up"}`. `node scripts/deploy-smoke.cjs` passed, covering health/OpenAPI, payment/idempotency, refund, async callback, notifications and reconciliation. The ElectroCo-only smoke also passed while AquaCo was stopped; AquaCo returned healthy afterward. `npm run demo` completed its synthetic ElectroCo, AquaCo and TopUpNet scenarios. These are local classroom-stack results, not GitHub CI or production results.
+- The reproducible 60-second load run offered 110 requests/s against the isolated local Compose stack: 6,566 completed payments over 60.53 seconds, 109.44/s average, 101/s minimum sampled rate, 283.354 ms p95, and zero errors, timeouts or non-2xx responses. All responses were `COMPLETED`; see `evidence/performance-benchmark.json`. The benchmark creates synthetic records and does not establish production capacity.
 - OpenAPI documents 30 operations (including service info and health); PostgreSQL migrations create 18 business tables plus their migration ledger.
 
 ## Genuine red, green and refactor evidence
 
-Targeted PostgreSQL tests were run at each step. The red failures below are assertions, not build failures. Hashes are from the isolated working copy; git am or rebase gives them new hashes. Match by the commit titles in the patch series and preserve them in the PR.
+Targeted PostgreSQL tests were run at each step. The red failures below are assertions, not build failures. These are the full commit IDs on the local `phase-2` branch; corresponding targeted outputs are in `evidence/`.
 
 | Behavior | Red (test) | Green (implementation) | Refactor (passing) |
 | --- | --- | --- | --- |
-| Reject settlement before its future business date | 5124a64, API accepted a future file (201, expected 400) | 8558d86, reject future date | 02165ce, extract Cairo date helper |
-| Show definitive biller refusal reason in the payment response | 9bc9f49, refused payment response lacked reason | 2ce6aec, expose the refusal reason | 19b2585, centralize reason and gate it on Refunded |
-| Explain a hold release after a complete settlement confirms absence | 5ab0422, failure reason was vague | e9c16db, distinguish absence from a paid match | e7f892f, use explicit outcome-to-reason map |
+| Reject settlement before its future business date | `d6a1d8cb474e4cc9005d599a7b1f9f457a8d72df`; API accepted a future file (201, expected 400); `evidence/1r.txt` | `61ee27262764f8e9f7254014a7cb7cc2c0c357bb`; test passed; `evidence/1g.txt` | `c82096fe4e65102e06bae3a1991d7d60a7a211cf`; test passed after extracting Cairo date helper; `evidence/1f.txt` |
+| Show definitive biller refusal reason in the payment response | `34fb9b6321ff19e9782b26d6c4ecfa73d5cda776`; response lacked reason; `evidence/2r.txt` | `4592795a00f90d43742f2be6f691e1d4ee0f10f7`; test passed; `evidence/2g.txt` | `5e6115c9a1a91358b43fdecdcebf235816e5b2b8`; test passed after centralizing the reason; `evidence/2f.txt` |
+| Explain a hold release after a complete settlement confirms absence | `9655cb4b2483fd5280201e4581d5aa1a31a43ab8`; failure reason was vague; `evidence/3r.txt` | `e98a0e174586e34eb2a7d78614ac7d10e1b60962`; absence distinguished from a paid match; `evidence/3g.txt` | `1ae1b58f379bcad39e6750e95e5d41d0c12d47d7`; explicit outcome-to-reason map; `evidence/3f.txt` |
 
 ## Still requires team access or review
 
-Not verified here: Docker Compose run, remote GitHub Actions, protected branch/teammate approval, actual team-laptop deployment and rollback, remote final tag, course upload and recorded video. The local mock environment does not prove production availability or real payment processing. Optional NetCo integration and completed-payment refund approvals were not implemented.
+The inspected historical GitHub Actions run [50394175674](https://github.com/MahmoudElbytar/paylink-/actions/runs/50394175674) on `main` (commit `0268bf9c8a74151ceb20546edbc4a9e5fc82a92c`) failed before starting a job: GitHub reported zero jobs and no logs, so its cause is unknown. The workflow changes in this worktree have not been pushed or run on GitHub. Also not verified: protected branch/teammate approval, actual team-laptop deployment and rollback, remote final tag, course upload and recorded video. The local mock environment does not prove production availability or real payment processing. Optional NetCo integration and completed-payment refund approvals were not implemented.
 
 Apply the patch in the real team repository; do not replace original Git history. Have the team verify actual Phase 2 roles and genuine AI prompt critiques. Link the actual Actions run/commit and complete the demo recording after deploying the reviewed revision. If a newer GitHub main has diverged from the supplied Phase 1 snapshot, review conflicts instead of overwriting teammates' changes.

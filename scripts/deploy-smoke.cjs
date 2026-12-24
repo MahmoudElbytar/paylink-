@@ -10,6 +10,28 @@ async function send(method,path,body,headers={}){
 }
 const get=(path)=>send('GET',path);
 const post=(path,body,headers)=>send('POST',path,body,headers);
+function cairoDate(daysAgo=0){
+  const date=new Date(new Intl.DateTimeFormat('sv-SE',{
+    timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',
+  }).format(new Date())+'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate()-daysAgo);
+  return date.toISOString().slice(0,10);
+}
+async function uploadSettlement(reference){
+  for(let daysAgo=0;daysAgo<3650;daysAgo++){
+    const businessDate=cairoDate(daysAgo);
+    const res=await fetch(root+'/settlements',{method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({billerCode:'AQUACO',businessDate,complete:true,
+        csv:'reference,amount\n'+reference+',125.01'}),
+      signal:AbortSignal.timeout(12000)});
+    const raw=await res.text();
+    if(res.status===409) continue;
+    assert(res.ok,'POST /settlements returned '+res.status+' '+raw);
+    return JSON.parse(raw);
+  }
+  throw new Error('No unused settlement date found in the last ten years');
+}
 async function run(){
   const health=await get('/health'); assert.equal(health.db,'up');
   const spec=await get('/openapi.json'); assert(Object.keys(spec.paths).length>=20);
@@ -26,6 +48,10 @@ async function run(){
   assert.equal(first.state,'COMPLETED'); assert(first.reference);
   const again=await post('/payments',{serviceId:id,input:'1234',amount:'350.00'},{'Idempotency-Key':'once-001'});
   assert.equal(again.reference,first.reference);
+  if(process.env.PAYLINK_ELECTRO_ONLY==='1'){
+    console.log('Resilience smoke passed: ElectroCo inquiry/payment/idempotency succeeded while other billers were unavailable.');
+    return;
+  }
   const refusal=await post('/payments',{serviceId:service('AQUACO'),input:'1234',amount:'125.01'},{'Idempotency-Key':'refuse-001'});
   assert.equal(refusal.state,'REFUNDED');
   const refunded=await get('/payments/'+refusal.reference);
@@ -47,8 +73,7 @@ async function run(){
   }
   assert.deepEqual(notified.map(n=>n.channel).sort(),['PUSH','SMS']);
   token=(await post('/auth/login',{phone:'demo-admin',password:'paylink-demo-password'})).token;
-  const {fileId}=await post('/settlements',{billerCode:'AQUACO',businessDate:'2026-01-01',complete:true,
-    csv:'reference,amount\n'+refusal.reference+',125.01'});
+  const {fileId}=await uploadSettlement(refusal.reference);
   let report;
   for(let i=0;i<30;i++){
     report=await get('/reconciliation/'+fileId);

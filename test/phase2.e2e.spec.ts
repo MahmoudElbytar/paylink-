@@ -99,6 +99,25 @@ pgTest('PayLink API with PostgreSQL migrations',()=>{
     expect(both.map(x=>x.body.state).sort()).toEqual(['COMPLETED','REJECTED']);
     expect((await http().get('/wallet').set(auth())).body.available).toBe('47.50');
   });
+  test('NFR-1: one hundred concurrent requests cannot overdraw a wallet',async()=>{
+    const customer=await setup('parallel-'+Math.random().toString(16).slice(2));
+    token=customer.token;
+    await http().post('/wallet/topups').set(auth()).send({amount:'102.50',method:'card'}).expect(201);
+    const results=await Promise.all(Array.from({length:100},(_,i)=>send(electricity,'100.00','parallel-'+i)));
+    expect(results.every(x=>x.status===201)).toBe(true);
+    expect(results.filter(x=>x.body.state==='COMPLETED')).toHaveLength(1);
+    expect(results.filter(x=>x.body.state==='REJECTED')).toHaveLength(99);
+    expect((await http().get('/wallet').set(auth()).expect(200)).body)
+      .toEqual({available:'0.00',held:'0.00',currency:'EGP'});
+  });
+  test('daily limit includes service fees',async()=>{
+    await http().post('/wallet/topups').set(auth()).send({amount:'6000.00',method:'card'}).expect(201);
+    const first=await send(electricity,'4995.00','daily-first').expect(201);
+    expect(first.body.state).toBe('COMPLETED');
+    const over=await send(electricity,'5.00','daily-fee').expect(201);
+    expect(over.body.state).toBe('REJECTED');
+    expect(over.body.reason).toMatch(/daily limit/i);
+  });
   test('hard case 5: outage retries SMS 3 times without rolling payment back',async()=>{
     process.env.DEMO_SMS_OUTAGE='1';
     const res=await send(electricity,'100.00','sms').expect(201);

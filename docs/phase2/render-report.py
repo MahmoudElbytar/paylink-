@@ -30,12 +30,12 @@ def new():story.append(PageBreak())
 section('01','PayLink: final system')
 para('NestJS · PostgreSQL · Docker Compose · GitHub Actions',h)
 para('Phase 2 technical report prepared from the supplied Phase 1 repository snapshot. Classroom simulation only: no real funds, billers or customer data.')
-box('<b>Verified locally:</b> 31 automated tests passed; 95.36% instrumented line coverage. A separate native end-to-end smoke verified all three mock billers and the background worker.')
+box('<b>Verified locally:</b> 33 automated tests passed; 95.68% instrumented line coverage. The rebuilt Docker Compose stack passed its health check, HTTP smoke, ElectroCo-during-AquaCo-outage check, and synthetic demo.')
 head('Problem and scope')
 para('PayLink simulates paying utility bills from an EGP wallet. It quotes fees, checks payment limits and holds the total before calling a biller. Confirmation captures the hold; a definite failure releases it. A timeout with an unknown outcome does not return money.')
 para('The build covers Accounts and Wallet, Biller Catalog, Payment Processing, Biller Integration, Fees and Commissions, Notifications, fraud rules and settlement reconciliation. It provides 30 documented HTTP operations and 18 relational business tables, plus the migration ledger.')
 head('Cloud and course status')
-para('The repository workflow, images, rollback guide and demo script are provided. GitHub Actions, Docker Compose and team-laptop deployment were not run here. There is no verified remote final tag, submission, or video in this working copy.')
+para('The repository workflow, images, rollback guide and demo script are provided. Docker Compose was rebuilt and run locally. The inspected historical main-branch GitHub Actions run failed before any job started and has no logs; its cause is unknown. The workflow changes in this worktree are unpushed and unverified remotely. There is no verified remote final tag, course submission or demo video.')
 head('Team review before upload')
 para('Add confirmed team names and Phase 2 role leads, the private repository and remote final tag, the actual CI/deployment evidence, and the recorded demo link. The editable evidence worksheet is in docs/phase2/.')
 new()
@@ -59,8 +59,8 @@ table(['Pattern','Problem and decision','Implementation'],[
 ('Strategy','Reuse exact fee logic at inquiry and payment; vary by tariff and promotion.','src/fees/fees.ts'),
 ('State policy','Restrict legal state moves, especially Unknown vs. Refunded.','src/payments/state.ts'),
 ('Chain of Responsibility','Apply account, velocity, amount and daily rules in a clear order.','src/policy/fraud.ts'),
-('Event consumer','Do not hold up payment state for notification or reconciliation.','src/events/'),
 ],[37,86,49])
+para('The durable event queue and worker are additional design elements, not counted among the five required patterns.',small)
 head('Change request')
 para('ElectroCo v2 moves amounts to integer piasters and signs the method, path and body with HMAC-SHA256. The integration translates these wire details back to the same domain contract. Source-level footprint: electroco.ts, the v2 route in mock-billers/server.py, and tests in adapters.spec.ts. The v1 mock path remains available.')
 para('No historical v1-to-v2 remote diff is claimed: the supplied Phase 1 project did not contain a working v1 adapter. The v2 path and shared wallet/payment behavior were verified in the current build.')
@@ -72,20 +72,20 @@ table(['Hard case','Verified outcome'],[
 ('1 / Duplicate','Same reference, one biller call and one charge; incompatible key reuse conflicts.'),
 ('2 / Timeout','Adapter times out; payment stays Unknown with funds held, queues notification and later re-queries.'),
 ('3 / Refusal','AquaCo refusal transitions Failed → Refunded and returns the hold; failure reason is available.'),
-('4 / Concurrency','Two simultaneous payments with one amount available: one completes, one rejects.'),
+('4 / Concurrency','100 simultaneous payments against one wallet: one completes, 99 reject, zero balance.'),
 ('5 / SMS outage','Payment remains Completed; SMS is marked undelivered after three retries.'),
 ('6 / Duplicate callback','TopUpNet success completes once; repeat is ignored and logged.'),
 ('7 / Settlement mismatch','A settled item that PayLink refunded is reported, not charged again.'),
 ('8 / New biller','Factory registration and catalog configuration work without shared processing changes.'),
 ],[50,122])
 head('Coverage and throughput')
-para('Five Jest suites, 31 tests; overall line coverage 95.36%, branches 74.12%. Lint and build passed. A 60-second native loopback ElectroCo v2 benchmark completed 6,000 payments (100/s average), with zero drops or errors and 63.4 ms p95. This does not measure the full Docker deployment or other billers.')
+para('Five Jest suites, 33 tests; instrumented line coverage 95.68%, statements 89.56%, branches 74.62%, functions 94.73% (main.ts excluded). Lint and build passed. The suite verifies the daily limit counts service fees and 100 parallel same-wallet payments do not overdraw. The isolated local Compose benchmark offered 110 requests/s for 60 seconds with 100 connections: 6,566 completed payments in 60.53 seconds, 109.44/s average, 101/s minimum sampled rate, 283.354 ms p95, and zero errors, timeouts or non-2xx responses. This synthetic local measurement does not establish production capacity.')
 head('Test-first commits')
 para('Three features have genuine red, green and refactor runs: reject future settlement dates; expose refusal reasons in payment responses; explain hold releases after a complete settlement confirms absence. The patch preserves those commits, and docs/phase2/evidence contains the targeted test results.')
 new()
 section('05','Delivery and deployment')
 head('Pipeline and release')
-para('Hosted CI installs locked dependencies, lints, builds, runs PostgreSQL-backed tests and uploads coverage. A second job builds and exercises the Compose stack. An opt-in main-only job can deploy to an authorized self-hosted runner; a reviewed main checkout can also deploy manually on a team laptop. These workflows are prepared but have not been run on GitHub here.')
+para('The rebuilt local Compose stack passed its health check, HTTP smoke, an ElectroCo inquiry/payment/idempotency check with AquaCo stopped, and the synthetic demo. Hosted CI installs locked dependencies, lints, builds, runs PostgreSQL-backed tests and uploads coverage. A second job builds and exercises the Compose stack. An opt-in main-only job can deploy to an authorized self-hosted runner; a reviewed main checkout can also deploy manually on a team laptop. The inspected 2026-12-18 main push run failed with zero jobs and no logs; cause unknown. The workflow changes here are unpushed and not remotely verified.')
 para('Rollback: preserve the last healthy SHA and matching images. Back up the database before changes. Roll back code only if compatible with the live schema; otherwise restore into a separate database and verify before switching. See docs/deployment.md.')
 table(['Option','Cost and scaling','Main risk'],[
 ('Team laptop','Uses local hardware; limited by one machine and owner availability.','No uptime guarantee; local recovery and security are team responsibilities.'),

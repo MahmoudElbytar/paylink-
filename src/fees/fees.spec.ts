@@ -30,7 +30,7 @@ describe('Domain rules',()=>{
     expect(()=>move('COMPLETED','UNKNOWN')).toThrow();
   });
   test('fraud chain applies both daily limits and prior attempts',()=>{
-    const x:Risk={blocked:false,blockedUntil:null,now:new Date(),level:'BASIC',recent:0,daily:499500n,amount:1000n,min:500n,max:1000000n};
+    const x:Risk={blocked:false,blockedUntil:null,now:new Date(),level:'BASIC',recent:0,daily:499500n,amount:1000n,fee:0n,min:500n,max:1000000n};
     expect(rejectReason(x,config)).toBe('Daily limit exceeded');
     expect(rejectReason({...x,level:'VERIFIED'},config)).toBeUndefined();
     expect(rejectReason({...x,recent:5},config)).toBe('Velocity limit reached');

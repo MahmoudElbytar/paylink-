@@ -59,7 +59,7 @@ export class Payments {
       const now=new Date();
       const {rows:[counts]}=await c.query<{recent:number; daily:string}>(`
         SELECT count(*) FILTER (WHERE created_at>now()-($2::int * interval '1 second'))::int recent,
-        coalesce(sum(amount_piasters) FILTER (WHERE state IN ('FUNDS_HELD','SENT_TO_BILLER','UNKNOWN','COMPLETED')
+        coalesce(sum(amount_piasters+fee_piasters) FILTER (WHERE state IN ('FUNDS_HELD','SENT_TO_BILLER','UNKNOWN','COMPLETED')
           AND created_at >= (date_trunc('day',now() AT TIME ZONE 'Africa/Cairo') AT TIME ZONE 'Africa/Cairo')),0)::text daily
         FROM payment WHERE account_id=$1`,[customer,Number(r.velocity_window_seconds)]);
       const low=money(r.min_payment_egp),high=money(r.max_payment_egp);
@@ -67,7 +67,7 @@ export class Payments {
       const max=BigInt(s.max_amount_piasters)<high?BigInt(s.max_amount_piasters):high;
       const fee=charge(s.fee_kind,s.code,amount,r,now);
       const result=rejectReason({blocked:account.blocked,blockedUntil:account.blocked_until,now,
-        level:account.verification_level,recent:counts.recent,daily:BigInt(counts.daily),amount,min,max},r);
+        level:account.verification_level,recent:counts.recent,daily:BigInt(counts.daily),amount,fee,min,max},r);
       const {rows:[pay]}=await c.query<Pay>(`INSERT INTO payment(reference,idempotency_key,account_id,agent_id,service_id,
         amount_piasters,fee_piasters,state,bill_input,request_fingerprint,commission_piasters)
         VALUES($1,$2,$3,$4,$5,$6,$7,'INITIATED',$8,$9,$10) RETURNING *`,

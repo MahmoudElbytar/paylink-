@@ -15,7 +15,8 @@ const callbacks: { token: string | undefined; data: unknown }[] = [];
 
 function launch(biller: string, vars: NodeJS.ProcessEnv = {}): Promise<string> {
   return new Promise((resolveUrl, reject) => {
-    const child = spawn('python3', ['-u', resolve('mock-billers/server.py')], {
+    const python = process.platform === 'win32' ? 'python' : 'python3';
+    const child = spawn(python, ['-u', resolve('mock-billers/server.py')], {
       env: { ...process.env, MOCK_BILLER: biller, MOCK_PORT: '0', ...vars },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
