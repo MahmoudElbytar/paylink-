@@ -35,7 +35,7 @@ head('Problem and scope')
 para('PayLink simulates paying utility bills from an EGP wallet. It quotes fees, checks payment limits and holds the total before calling a biller. Confirmation captures the hold; a definite failure releases it. A timeout with an unknown outcome does not return money.')
 para('The build covers Accounts and Wallet, Biller Catalog, Payment Processing, Biller Integration, Fees and Commissions, Notifications, fraud rules and settlement reconciliation. It provides 30 documented HTTP operations and 18 relational business tables, plus the migration ledger.')
 head('Cloud and course status')
-para('The repository workflow, images, rollback guide and demo script are provided. Docker Compose was rebuilt and run locally. The inspected historical main-branch GitHub Actions run failed before any job started and has no logs; its cause is unknown. The workflow changes in this worktree are unpushed and unverified remotely. There is no verified remote final tag, course submission or demo video.')
+para('The repository workflow, images, rollback guide and demo script are provided. Docker Compose was rebuilt and run locally. GitHub Actions run 51608099263 passed build-test and compose-smoke for implementation commit 265d41f3deff4f2e3a6f2ae826db9960b2004f86; the main-only deploy-local job was skipped. The earlier failed main run has no logs and remains unexplained. There is no verified remote final tag, course submission or demo video.')
 head('Team review before upload')
 para('Add confirmed team names and Phase 2 role leads, the private repository and remote final tag, the actual CI/deployment evidence, and the recorded demo link. The editable evidence worksheet is in docs/phase2/.')
 new()
@@ -85,7 +85,7 @@ para('Three features have genuine red, green and refactor runs: reject future se
 new()
 section('05','Delivery and deployment')
 head('Pipeline and release')
-para('The rebuilt local Compose stack passed its health check, HTTP smoke, an ElectroCo inquiry/payment/idempotency check with AquaCo stopped, and the synthetic demo. Hosted CI installs locked dependencies, lints, builds, runs PostgreSQL-backed tests and uploads coverage. A second job builds and exercises the Compose stack. An opt-in main-only job can deploy to an authorized self-hosted runner; a reviewed main checkout can also deploy manually on a team laptop. The inspected 2026-12-18 main push run failed with zero jobs and no logs; cause unknown. The workflow changes here are unpushed and not remotely verified.')
+para('The rebuilt local Compose stack passed its health check, HTTP smoke, an ElectroCo inquiry/payment/idempotency check with AquaCo stopped, and the synthetic demo. Hosted run 51608099263 passed the locked-dependency, lint, build, PostgreSQL test/coverage and Compose smoke jobs for implementation commit 265d41f3deff4f2e3a6f2ae826db9960b2004f86. The main-only opt-in deployment job was skipped. The earlier 2026-12-18 main push run failed with zero jobs and no logs; cause unknown. A team-laptop deployment and rollback were not verified.')
 para('Rollback: preserve the last healthy SHA and matching images. Back up the database before changes. Roll back code only if compatible with the live schema; otherwise restore into a separate database and verify before switching. See docs/deployment.md.')
 table(['Option','Cost and scaling','Main risk'],[
 ('Team laptop','Uses local hardware; limited by one machine and owner availability.','No uptime guarantee; local recovery and security are team responsibilities.'),

@@ -20,7 +20,7 @@ Use the five verified patterns and paths from `pattern-and-tdd-evidence.md`. Inc
 
 ## 4. Tests and coverage
 
-**Evidence revision and environment:** Local `phase-2` worktree, Node 26.13.0, disposable PostgreSQL 16.16. The verification ran against uncommitted daily-limit changes, so it is not a release SHA. Remote CI has not been verified.
+**Evidence revision and environment:** Implementation commit `265d41f3deff4f2e3a6f2ae826db9960b2004f86` on `phase-2`, Node 26.13.0, disposable PostgreSQL 16.16. GitHub Actions run [51608099263](https://github.com/MahmoudElbytar/paylink-/actions/runs/51608099263) passed `build-test` and `compose-smoke`; the main-only `deploy-local` job was skipped. Later changes are documentation-only.
 
 | Brief hard case | Test ID and verified result |
 | --- | --- |
@@ -56,7 +56,7 @@ This is the source-level footprint, not a verified v1-to-v2 Git diff. Add a dedi
 
 ## 6. CI/CD and deployment
 
-Local lint/build passed. The Docker Compose stack was rebuilt from this worktree; all services became healthy, `/health` returned `{"status":"ok","db":"up"}`, the HTTP smoke and ElectroCo-during-AquaCo-outage smoke passed, and `npm run demo` completed with synthetic data. The inspected historical [GitHub Actions run](https://github.com/MahmoudElbytar/paylink-/actions/runs/50394175674) failed before starting any jobs and has no logs; its cause is unknown. The workflow changes here are unpushed and not remotely verified. Team-laptop/self-hosted deployment, final release SHA and rollback evidence remain to be supplied. See `deployment-comparison.md`.
+Local lint/build passed. The Docker Compose stack was rebuilt from this worktree; all services became healthy, `/health` returned `{"status":"ok","db":"up"}`, the HTTP smoke and ElectroCo-during-AquaCo-outage smoke passed, and `npm run demo` completed with synthetic data. Hosted `build-test` and `compose-smoke` passed at implementation commit `265d41f3deff4f2e3a6f2ae826db9960b2004f86` ([run 51608099263](https://github.com/MahmoudElbytar/paylink-/actions/runs/51608099263)); the main-only deploy job was skipped. The earlier failed `main` run has no logs and remains unexplained. Team-laptop deployment, final release tag and rollback evidence remain to be supplied. See `deployment-comparison.md`.
 
 ## 7. AI lessons and remaining limitations
 
