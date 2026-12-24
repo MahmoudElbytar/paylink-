@@ -16,7 +16,7 @@ The API coordinates accounts, wallet ledger entries, catalogue and fee rules, pa
 
 ## 3. Pattern catalogue
 
-The implemented Adapter, Factory/Registry, Strategy, State-transition policy and Chain-of-Responsibility patterns and their owner files are listed in `pattern-and-tdd-evidence.md`. The exact before/after excerpts and original prompt/answer for every pattern are not fully retained in the available evidence; complete those from team records rather than reconstructing them as quotations.
+The implemented Adapter, Factory/Registry, Strategy, State-transition policy and Chain-of-Responsibility patterns, Phase 1 absence baseline, current source excerpts and corresponding tests are listed in `pattern-and-tdd-evidence.md`. The Phase 2 Integration instruction is only summarized, and original prompts/answers for Strategy, State and Chain are not retained; add them from team records if required rather than reconstructing quotations. The listed critiques are technical source/test observations, not teammate endorsements.
 
 ## 4. Tests and coverage
 
@@ -34,9 +34,9 @@ The implemented Adapter, Factory/Registry, Strategy, State-transition policy and
 | 8. New test biller only changes adapter integration and configuration | `hard case 8: a newly registered adapter works via catalog configuration` |
 | Daily outflow includes service fees | `daily limit includes service fees` |
 
-**Unit / API / database totals:** 5 suites, 33 passed, 0 failed, 0 skipped. Command: `npm run test:cov -- --runInBand`; see `docs/phase2/evidence/local-jest.txt`.
+**Unit / API / database totals:** 5 suites, 33 passed, 0 failed, 0 skipped. Command: `npm run test:cov -- --runInBand`; see `evidence/local-jest.txt`.
 **Domain coverage:** 95.68% instrumented lines, 89.56% statements, 74.62% branches and 94.73% functions (`src/main.ts` excluded; 70% line threshold).
-**Performance:** Isolated local Compose run offered 110 requests/s for 60 seconds with 100 connections; 6,566 completed payments in 60.53 seconds, 109.44/s average, 101/s minimum sampled rate, 283.354 ms p95, zero errors/timeouts/non-2xx, and all payments `COMPLETED`. See `docs/phase2/evidence/performance-benchmark.json`. This synthetic local measurement is not a production capacity claim.
+**Performance:** Isolated local Compose run offered 110 requests/s for 60 seconds with 100 connections; 6,566 completed payments in 60.53 seconds, 109.44/s average, 101/s minimum sampled rate, 283.354 ms p95, zero errors/timeouts/non-2xx, and all payments `COMPLETED`. See `evidence/performance-benchmark.json`. This synthetic local measurement is not a production capacity claim.
 **Correctness / resilience:** 100 simultaneous payments on one wallet yielded exactly one completion, 99 rejections and a zero balance. ElectroCo inquiry/payment/idempotency succeeded while AquaCo was stopped; AquaCo recovered healthy after restart. Worker-restart queue drain and production failover remain unverified.
 **TDD trace:** Three preserved red → green → refactor paths cover future settlement dates, returning biller refusal reasons, and explaining settlement-confirmed hold releases. Full commit IDs and targeted outputs are in `release-evidence.md`.
 
@@ -56,7 +56,7 @@ This is the source-level footprint, not a verified v1-to-v2 Git diff. The v2 pro
 
 ## 6. CI/CD and deployment
 
-Local lint/build passed. The Docker Compose stack was rebuilt from this worktree; all services became healthy, `/health` returned `{"status":"ok","db":"up"}`, the HTTP smoke and ElectroCo-during-AquaCo-outage smoke passed, and `npm run demo` completed with synthetic data. Hosted tests and Compose smoke passed at pushed head `429a4e0` (run 51608791491); the production deploy job was skipped by its main-only opt-in rule. PR #1 is already merged, but GitHub has no review records, so arrange an actual teammate review. Team-laptop deployment, final release tag and rollback evidence remain outstanding.
+Local lint/build passed. The Docker Compose stack was rebuilt from this worktree; all services became healthy, `/health` returned `{"status":"ok","db":"up"}`, the HTTP smoke and ElectroCo-during-AquaCo-outage smoke passed, and `npm run demo` completed with synthetic data. Hosted tests and Compose smoke passed at pushed head `429a4e0` (run 51608791491); the production deploy job was skipped by its main-only opt-in rule. A separate local Compose rollback to prior Phase 2 commit `cf41044` and back passed using a disposable migrated database; see `evidence/local-rollback.txt`. This does not verify a team-managed deployment or production database backup/restore. PR #1 is already merged, but GitHub has no review records, so arrange an actual teammate review. The final release tag remains outstanding.
 
 ## 7. AI lessons and remaining limitations
 
@@ -64,4 +64,4 @@ One actual AI mistake supplied by the team: the first backend stored AquaCo's re
 
 ## Submission check
 
-Before submission, resolve the public-versus-private mismatch with the course/team; obtain a teammate review (PR #1 has none recorded); create the `final` tag only after review; record the accessible demo; and verify the course portal has this latest PDF. The user reports an upload, but this report was updated afterward.
+Before submission, resolve the public-versus-private mismatch with the course/team; obtain a teammate review (PR #1 has none recorded); add original prompts/answers and teammate pattern critiques from team records if required; create the `final` tag only after review; record the accessible demo; and verify the course portal has this latest PDF. The user reports an upload, but this report was updated afterward.

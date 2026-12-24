@@ -16,7 +16,7 @@ The API coordinates accounts, wallet ledger entries, catalogue and fee rules, pa
 
 ## 3. Pattern catalogue
 
-The implemented Adapter, Factory/Registry, Strategy, State-transition policy and Chain-of-Responsibility patterns and their owner files are listed in `pattern-and-tdd-evidence.md`. The exact before/after excerpts and original prompt/answer for every pattern are not fully retained in the available evidence; complete those from team records rather than reconstructing them as quotations.
+The implemented Adapter, Factory/Registry, Strategy, State-transition policy and Chain-of-Responsibility patterns, Phase 1 absence baseline, current source excerpts and corresponding tests are listed in `pattern-and-tdd-evidence.md`. The Phase 2 Integration instruction is only summarized, and original prompts/answers for Strategy, State and Chain are not retained; add them from team records if required rather than reconstructing quotations. The listed critiques are technical source/test observations, not teammate endorsements.
 
 ## 4. Tests and coverage
 
@@ -56,7 +56,7 @@ This is the source-level footprint, not a verified v1-to-v2 Git diff. The v2 pro
 
 ## 6. CI/CD and deployment
 
-Local lint/build passed. The Docker Compose stack was rebuilt from this worktree; all services became healthy, `/health` returned `{"status":"ok","db":"up"}`, the HTTP smoke and ElectroCo-during-AquaCo-outage smoke passed, and `npm run demo` completed with synthetic data. Hosted tests and Compose smoke passed at pushed head `429a4e0` (run 51608791491); the production deploy job was skipped by its main-only opt-in rule. PR #1 is already merged, but GitHub has no review records, so arrange an actual teammate review. Team-laptop deployment, final release tag and rollback evidence remain outstanding.
+Local lint/build passed. The Docker Compose stack was rebuilt from this worktree; all services became healthy, `/health` returned `{"status":"ok","db":"up"}`, the HTTP smoke and ElectroCo-during-AquaCo-outage smoke passed, and `npm run demo` completed with synthetic data. Hosted tests and Compose smoke passed at pushed head `429a4e0` (run 51608791491); the production deploy job was skipped by its main-only opt-in rule. A separate local Compose rollback to prior Phase 2 commit `cf41044` and back passed using a disposable migrated database; see `evidence/local-rollback.txt`. This does not verify a team-managed deployment or production database backup/restore. PR #1 is already merged, but GitHub has no review records, so arrange an actual teammate review. The final release tag remains outstanding.
 
 ## 7. AI lessons and remaining limitations
 
@@ -64,4 +64,4 @@ One actual AI mistake supplied by the team: the first backend stored AquaCo's re
 
 ## Submission check
 
-Before submission, resolve the public-versus-private mismatch with the course/team; obtain a teammate review (PR #1 has none recorded); create the `final` tag only after review; record the accessible demo; and verify the course portal has this latest PDF. The user reports an upload, but this report was updated afterward.
+Before submission, resolve the public-versus-private mismatch with the course/team; obtain a teammate review (PR #1 has none recorded); add original prompts/answers and teammate pattern critiques from team records if required; create the `final` tag only after review; record the accessible demo; and verify the course portal has this latest PDF. The user reports an upload, but this report was updated afterward.
