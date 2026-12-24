@@ -35,9 +35,9 @@ head('Problem and scope')
 para('PayLink simulates paying utility bills from an EGP wallet. It quotes fees, checks payment limits and holds the total before calling a biller. Confirmation captures the hold; a definite failure releases it. A timeout with an unknown outcome does not return money.')
 para('The build covers Accounts and Wallet, Biller Catalog, Payment Processing, Biller Integration, Fees and Commissions, Notifications, fraud rules and settlement reconciliation. It provides 30 documented HTTP operations and 18 relational business tables, plus the migration ledger.')
 head('Cloud and course status')
-para('The repository workflow, images, rollback guide and demo script are provided. Docker Compose was rebuilt and run locally. GitHub Actions run 51608099263 passed build-test and compose-smoke for implementation commit 265d41f3deff4f2e3a6f2ae826db9960b2004f86; the main-only deploy-local job was skipped. The earlier failed main run has no logs and remains unexplained. There is no verified remote final tag, course submission or demo video.')
-head('Team review before upload')
-para('Add confirmed team names and Phase 2 role leads, the private repository and remote final tag, the actual CI/deployment evidence, and the recorded demo link. The editable evidence worksheet is in docs/phase2/.')
+para('The repository workflow, images, rollback guide and demo script are provided. Docker Compose was rebuilt and run locally. GitHub Actions run 51608791491 passed build-test and compose-smoke for pushed head 429a4e0484fbc478273622b8ac6fcb7a1a5739b6; the main-only deploy-local job was skipped. PR #1 merged the branch, but no review is recorded. The earlier failed main run has no logs and remains unexplained. There is no verified remote final tag or demo video.')
+head('Team roles and review status')
+para('Role leads supplied by the user: Seif / Requirements and product; Mahmoud / Quality and DevOps; Momen / Architecture; Aly / Backend and integration. The repository remains public by user choice although the brief specifies private. PR #1 merged, but GitHub records no formal reviews. No demo is recorded. The user reports a course upload; verify that it contains this updated PDF.')
 new()
 section('02','Architecture and decisions')
 box('HTTP/API → payment policy → PostgreSQL ledger and event table<br/>Payment orchestration → biller factory → mock adapters<br/>Worker → notifications, re-queries and reconciliation')
@@ -65,7 +65,7 @@ head('Change request')
 para('ElectroCo v2 moves amounts to integer piasters and signs the method, path and body with HMAC-SHA256. The integration translates these wire details back to the same domain contract. Source-level footprint: electroco.ts, the v2 route in mock-billers/server.py, and tests in adapters.spec.ts. The v1 mock path remains available.')
 para('No historical v1-to-v2 remote diff is claimed: the supplied Phase 1 project did not contain a working v1 adapter. The v2 path and shared wallet/payment behavior were verified in the current build.')
 head('AI review')
-para('The prompt log records the actual build prompts and working-copy revisions. Examples include an API refusal response that initially lacked a reason, and an ambiguous reason for settlement-confirmed absence. Both were reproduced with a failing test before fixing. The team should add its own genuine review, before/after excerpts and agreed role attribution.')
+para('The team reports that the first backend stored AquaCo refusal reasons but returned only Refunded. A failing test exposed the omission; the final response now includes the reason, and the hard-case test verifies it. Together with the ledger/schema inconsistency in prompt-log entry 5, two genuine wrong-answer examples are documented. The AquaCo prompt is summarized, not quoted verbatim. Exact before/after excerpts and prompts for every pattern still need team evidence; no teammate review is recorded on merged PR #1.')
 new()
 section('04','Test results and TDD')
 table(['Hard case','Verified outcome'],[
@@ -85,7 +85,7 @@ para('Three features have genuine red, green and refactor runs: reject future se
 new()
 section('05','Delivery and deployment')
 head('Pipeline and release')
-para('The rebuilt local Compose stack passed its health check, HTTP smoke, an ElectroCo inquiry/payment/idempotency check with AquaCo stopped, and the synthetic demo. Hosted run 51608099263 passed the locked-dependency, lint, build, PostgreSQL test/coverage and Compose smoke jobs for implementation commit 265d41f3deff4f2e3a6f2ae826db9960b2004f86. The main-only opt-in deployment job was skipped. The earlier 2026-12-18 main push run failed with zero jobs and no logs; cause unknown. A team-laptop deployment and rollback were not verified.')
+para('The rebuilt local Compose stack passed its health check, HTTP smoke, an ElectroCo inquiry/payment/idempotency check with AquaCo stopped, and the synthetic demo. Hosted run 51608791491 passed the locked-dependency, lint, build, PostgreSQL test/coverage and Compose smoke jobs for pushed head 429a4e0484fbc478273622b8ac6fcb7a1a5739b6. The main-only opt-in deployment job was skipped. PR #1 merged, but no formal review is recorded. The earlier 2026-12-18 main push run failed with zero jobs and no logs; cause unknown. A team-laptop deployment and rollback were not verified.')
 para('Rollback: preserve the last healthy SHA and matching images. Back up the database before changes. Roll back code only if compatible with the live schema; otherwise restore into a separate database and verify before switching. See docs/deployment.md.')
 table(['Option','Cost and scaling','Main risk'],[
 ('Team laptop','Uses local hardware; limited by one machine and owner availability.','No uptime guarantee; local recovery and security are team responsibilities.'),
@@ -93,7 +93,7 @@ table(['Option','Cost and scaling','Main risk'],[
 ('Managed containers','Pay for configured compute and traffic, plus database; scale replicas independently.','Provider configuration, cold starts and variable cost; DB remains separate.'),
 ],[39,79,54])
 head('Before handing in')
-para('Use the existing private team repository and preserve the Phase 1 tag. Merge a teammate-reviewed PR without squashing the graded commits; verify the tested/deployed SHA and tag it <b>final</b>. Confirm instructor/TA access. Record the eight-minute demo from the actual system; upload the reviewed PDF separately on the course page.')
+para('Resolve with the course/team whether the public repository is acceptable; the brief specifies private. PR #1 is already merged without a recorded review, so obtain a genuine teammate review before tagging the release <b>final</b>. Confirm instructor/TA access, record the eight-minute demo from the actual system, and verify that the course portal has this revised PDF. The main-only deployment job was skipped; no team-laptop deployment or rollback is claimed.')
 para('Known limits: simulated notification delivery; optional NetCo batch and completed-payment refunds are not implemented. Benchmarks are local evidence, not production guarantees.',small)
 
 def footer(can,doc):

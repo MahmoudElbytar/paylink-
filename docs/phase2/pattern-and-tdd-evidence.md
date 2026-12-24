@@ -44,4 +44,4 @@ Append only real exchanges to `docs/prompt-log.md`, with date, author, stage, ac
 
 The durable event queue and worker in `src/events/queue.ts` and `src/events/worker.ts` are additional design elements, not counted among the five patterns above.
 
-Actual prompt notes are in `docs/prompt-log.md`, and verified TDD commit IDs, outputs and paths are in `release-evidence.md`. The five-pattern assignment still needs before/after excerpts, the actual prompt and answer for each, and a genuine critique; the existing prompt log is not enough to claim those details. Team-specific review and role attribution also remain open.
+Actual prompt notes are in `docs/prompt-log.md`, and verified TDD commit IDs, outputs and paths are in `release-evidence.md`. The prompt log now records the two known wrong-answer examples, including the user-reported AquaCo refusal-response defect. The five-pattern assignment still needs before/after excerpts, the actual prompt and answer for each, and a genuine critique; the existing prompt log is not enough to claim those details. Role leads are listed in the report. PR #1 merged without GitHub review records, so teammate review remains unverified.

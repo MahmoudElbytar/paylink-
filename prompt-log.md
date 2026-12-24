@@ -3,7 +3,7 @@
 Columns: step, prompt (summary of the structured prompt), AI answer (summary), problem found, what we did, result.
 Honest record: where the first answer was wrong, it is marked **WRONG FIRST ANSWER**.
 
-> Team note: this log was started with AI help in the Phase 1 session. Before submitting, add your team's own real prompts and results, and keep the two required "first answer was wrong" entries truthful. See the open slot at the bottom.
+> Team note: the two required wrong-first-answer examples are now recorded: entry 5 (ledger/schema inconsistency) and the Phase 2 API/TDD entry (AquaCo refusal reason). The second incident was supplied by Seif; the prompt is summarized here, not presented as a verbatim transcript.
 
 | # | Step | Prompt (role / context / constraints / format) | AI answer | Problem found | Our action | Result |
 |---|---|---|---|---|---|---|
@@ -15,9 +15,9 @@ Honest record: where the first answer was wrong, it is marked **WRONG FIRST ANSW
 | 6 | Money type | Role: backend dev. Constraint: no floating point, round half-up, tests first. | `Money` class on decimal.js with unit tests | No wrong answer noted. Design choice: floats are refused at the API of the class | Added a test for the float guard and a lint rule against `parseFloat` | Test `rejects non-integer JS numbers` passes |
 | 7 | DevOps skeleton | Role: DevOps. Constraint: Dockerfile + compose with Postgres, GitHub Actions that lints, builds, tests with coverage, builds image and health-checks the stack. | Dockerfile, compose, workflow | Docker daemon was not available in the authoring environment, so the compose stack and Docker CI job were **not run locally** | Linted and tested the app locally, validated YAML syntax, left the Docker job to be proven by the first CI run on GitHub | To confirm: green pipeline on the `phase-1` tag |
 
-## Open slot (required before submission)
+## Required wrong-answer examples
 
-You need at least **2 entries where the first AI answer was wrong and you improved the prompt**. Entry 5 is one real example. Add a second from your own team work, with the original prompt, the wrong output, and the improved prompt. Do not invent one.
+Two genuine examples are recorded: entry 5 describes the Phase 1 ledger/schema inconsistency, and the Phase 2 API/TDD entry describes the backend that stored AquaCo's refusal reason but returned only `Refunded`. A failing test exposed the second defect; the response was changed to include the reason at the final state. The user supplied this account. Keep it as a summary unless the team has the original transcript; do not invent a quotation.
 
 ## Phase 2 preparation notes to verify with the team
 
@@ -28,6 +28,6 @@ The following describes actual AI-assisted prompts and revisions in the working 
 | 2026-12-18 | Abdelrahman / ChatGPT | Scope | "I want you to make phase two of this assignment and how i can but this in github I want to finish this assignment today please" | Fixed scope: starter mock kit was not a complete backend. After receiving Phase 1, retained NestJS and PostgreSQL. |
 | 2026-12-18 | ChatGPT build session | Integration | Expose an adapter factory with inquiry, pay and query; normalize signed ElectroCo v2 integer piasters; treat TopUpNet accepted as Unknown. | Fixed asynchronous boundary: retries call status only, and the app validates the TopUpNet callback token in addition to the mock sending it. |
 | 2026-12-18 | ChatGPT build session | DevOps | Add a Compose API/worker plus PostgreSQL and mock services, CI smoke, opt-in local deployment, and cover existing migration volumes. | Fixed original Compose initdb-only approach: startup migrations also run against existing verified Phase 1 schema; fresh project is the safe default. Native smoke is not claimed as a GitHub result. |
-| 2026-12-18 | ChatGPT build session | API/TDD | Verify a definitive AquaCo refusal returns its clear reason in the HTTP response. | Fixed: the first backend stored the reason but returned only Refunded. Test failed, implementation exposed it, then response gated it on the final state. |
+| 2026-12-18 | ChatGPT build session | API/TDD | Verify a definitive AquaCo refusal returns its clear reason in the HTTP response. | **WRONG FIRST ANSWER (user-reported):** the first backend stored the refusal reason but returned only `Refunded`. A test failed. The response was corrected to expose the reason once the payment reached a final state; the hard-case test verifies it. |
 | 2026-12-18 | ChatGPT build session | Reconciliation/TDD | After all re-queries and a complete settlement showing no payment, require the failure history to explain why funds were released. | Fixed: generic "Settled by biller reconciliation" was ambiguous. Replaced it with separate absence and match outcomes; verified through PostgreSQL API tests. |
 | 2026-12-18 | ChatGPT build session | Design and release | Produce traceable ADR/deployment evidence without inventing runs or histories. | Rejected the inherited squash-merge instruction for this PR because it erases individually graded TDD commits. Repository handoff preserves the commits via the patch series. |
