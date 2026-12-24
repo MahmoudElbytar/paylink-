@@ -1,10 +1,8 @@
-PAYLINK_DB_READY [ { server_version: '16.16' } ]
-npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
 > paylink@0.1.0 test:cov
 > jest --coverage --runInBand
 
-PASS test/phase2.e2e.spec.ts (5.595 s)
+PASS test/phase2.e2e.spec.ts (8.096 s)
 PASS src/biller-integration/adapters.spec.ts
 PASS test/health.e2e.spec.ts
 PASS src/fees/fees.spec.ts
@@ -12,7 +10,7 @@ PASS src/common/money.spec.ts
 ------------------------|---------|----------|---------|---------|-------------------------------
 File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 ------------------------|---------|----------|---------|---------|-------------------------------
-All files               |   89.31 |    74.12 |   94.73 |   95.36 |
+All files               |   89.56 |    74.62 |   94.73 |   95.68 |
  src                    |   99.11 |    74.07 |     100 |     100 |
   api.controller.ts     |   98.82 |       60 |     100 |     100 | 17-29,38-53
   app.module.ts         |     100 |      100 |     100 |     100 |
@@ -41,21 +39,16 @@ All files               |   89.31 |    74.12 |   94.73 |   95.36 |
  src/health             |   63.63 |      100 |      50 |   56.25 |
   health.controller.ts  |   52.94 |      100 |      50 |   46.15 | 10-18
   health.module.ts      |     100 |      100 |     100 |     100 |
- src/payments           |   94.32 |    81.81 |   93.33 |    97.5 |
-  payments.ts           |   94.02 |    81.48 |    92.3 |   97.39 | 81-82,98
+ src/payments           |   95.74 |    83.63 |   93.33 |   99.16 |
+  payments.ts           |   95.52 |    83.33 |    92.3 |   99.13 | 98
   state.ts              |     100 |      100 |     100 |     100 |
- src/policy             |   94.73 |    87.87 |     100 |   96.96 |
+ src/policy             |   94.73 |     90.9 |     100 |   96.96 |
   config.ts             |   92.59 |    82.35 |     100 |      96 | 11
-  fraud.ts              |     100 |    93.75 |     100 |     100 | 5
+  fraud.ts              |     100 |      100 |     100 |     100 |
 ------------------------|---------|----------|---------|---------|-------------------------------
 
 Test Suites: 5 passed, 5 total
-Tests:       31 passed, 31 total
+Tests:       33 passed, 33 total
 Snapshots:   0 total
-Time:        6.817 s
+Time:        10.09 s, estimated 11 s
 Ran all test suites.
-npm notice
-npm notice New major version of npm available! 11.21.3 -> 12.2.3
-npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
-npm notice To update run: npm install -g npm@12.2.3
-npm notice

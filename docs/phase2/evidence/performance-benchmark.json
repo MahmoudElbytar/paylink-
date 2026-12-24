@@ -1,0 +1,26 @@
+{
+  "measuredAt": "2026-12-24T14:41:05.055Z",
+  "nodeVersion": "v26.13.0",
+  "url": "http://127.0.0.1:3001",
+  "requiredPaymentsPerSecond": 100,
+  "offeredRequestsPerSecond": 110,
+  "requestedDurationSeconds": 60,
+  "measuredDurationSeconds": 60.53,
+  "connections": 100,
+  "responses": 6566,
+  "averageResponsesPerSecond": 109.44,
+  "minimumResponsesPerSecondInSample": 101,
+  "maximumResponsesPerSecondInSample": 118,
+  "p95LatencyMs": 283.354,
+  "statusCodes": {
+    "201": 6566
+  },
+  "paymentStates": {
+    "COMPLETED": 6566
+  },
+  "errors": 0,
+  "timeouts": 0,
+  "non2xx": 0,
+  "malformedResponses": 0,
+  "meetsRequirement": true
+}

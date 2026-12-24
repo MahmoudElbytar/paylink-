@@ -1,14 +1,13 @@
 # Repository rules
 
-Set these in GitHub: Settings → Branches → Add rule for `main`.
+Use one private team repository; confirm the instructor and TAs can open it.
+In Settings, protect main: require a pull request, one teammate approval, status
+checks from the workflow, an up-to-date branch, and no force pushes/deletion.
+Verify the actual check names after the first workflow run. If your plan does
+not permit protection on a private repository, keep it private and ask the
+course team rather than claiming the rule is on or making the repository public.
 
-- Require a pull request before merging (at least 1 approval from a teammate)
-- Require status checks to pass: `build-test` and `docker`
-- Require branches to be up to date before merging
-- Block force pushes and deletion of `main`
-- Do not allow bypassing (include administrators)
-
-Workflow: branch `feature/<name>` → pull request → review → squash merge.
-TDD commits for Phase 2: `test: ...` (red) → `feat: ...` (green) → `refactor: ...`.
-
-Tags: `phase-1` on the Phase 1 submission commit, `final` on Phase 2.
+Use a regular merge or a rebase merge that retains each individual commit.
+Do not squash graded red → green → refactor history. Mark AI-assisted code in
+commit messages when required. Keep the existing phase-1 tag. Push final only
+after review and verification, then compare its SHA with the intended release.
